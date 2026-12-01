@@ -1062,7 +1062,7 @@ function TracaTela:pintarMemorial(bb, s, m)
         -- obsessão e jeito no mesmo cartão (o jeito na linha de baixo)
         local jeito = table.concat(Tracos.rotulos(m.tracos, 3), " · ")
         local quem = {}
-        if m.tema then quem[#quem + 1] = Memoria.NOMES_TEMA[m.tema] .. (m.palavra and (T" · última palavra: “" .. m.palavra .. "”") or "") end
+        if m.tema then quem[#quem + 1] = Memoria.NOMES_TEMA[m.tema] .. (m.palavra and (T" · última palavra: “" .. m.palavra .. T"”") or "") end
         if jeito ~= "" then quem[#quem + 1] = jeito end
         if #quem > 0 then y = self:caixaTexto(bb, y, m.tema and T"OBSESSÃO" or T"JEITO", table.concat(quem, "\n"), 110) end
         if m.citacao then y = self:caixaTexto(bb, y, T"CITAÇÃO FAVORITA", m.citacao, 120) end
@@ -1071,7 +1071,7 @@ function TracaTela:pintarMemorial(bb, s, m)
         if #memorias > 0 and 640 - 18 - y >= 80 then
             self:caixaTexto(bb, y, T"ÚLTIMAS MEMÓRIAS", table.concat(memorias, " / "), 640 - 18 - y)
         end
-        self:rodapeFala(bb, s, T"Últimas palavras: “" .. (m.ultimas or "…") .. "”", 640)
+        self:rodapeFala(bb, s, T"Últimas palavras: “" .. (m.ultimas or "…") .. T"”", 640)
     else
         self:texto(bb, string.format(T"LIVROS DA GERAÇÃO %d", m.geracao), 20, 136, true, 16)
         local y = 170
@@ -1821,7 +1821,7 @@ function TracaTela:menuIdioma()
             Lingua.salvarEscolha(valor)
             UIManager:show(require("ui/widget/infomessage"):new{
                 text = "Reinicie o KOReader para trocar o idioma.\nRestart KOReader to change the language.\n"
-                    .. "Reinicia KOReader para cambiar el idioma.",
+                    .. "Reinicia KOReader para cambiar el idioma.\nRedémarre KOReader pour changer de langue.",
             })
         end }}
     end

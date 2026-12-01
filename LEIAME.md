@@ -32,7 +32,7 @@ Ela funciona no seu leitor **sem IA e sem internet**. Tudo o que ela diz é mont
 - **Conquistas e uma estante** com todos os livros que vocês terminaram juntos.
 - **Ela tem companhia.** Na **ninhada**, outras criaturas podem dividir o seu progresso, uma acordada de cada vez.
   A primeira espécie nova é o **Gato-das-Cinzas** (veja abaixo).
-- **Português, inglês e espanhol.** Ela segue o idioma do KOReader, ou você escolhe.
+- **Português, inglês, espanhol e francês.** Ela segue o idioma do KOReader, ou você escolhe.
 
 ![“After Dracula, I need a light on and a long silence.” “After Pride and Prejudice, I need a handkerchief and a long silence.” “After The Hound of the Baskervilles, I need a cigarette and a long silence.”](media/after-the-book.png)
 

@@ -305,7 +305,7 @@ local function palavras(texto, valor, dest)
     for p in (texto or ""):gmatch("[%a\128-\255]+") do dest[p] = valor == nil and true or valor end
     return dest
 end
-for _, cod in ipairs({ "es" }) do
+for _, cod in ipairs({ "es", "fr" }) do
     local ok, A = pcall(require, "traca_analise_" .. cod)
     if ok and type(A) == "table" then
         local X = { mod = A, tema = {}, evento = {}, clima = {}, genericas = palavras(A.GENERICAS),
@@ -462,9 +462,14 @@ function M.linguaDe(limpo)
             if l == "pt" and X.compartilhadas[w] then comum[cod] = (comum[cod] or 0) + 1 end
         end
     end
+    -- com mais de um idioma novo, vence o que tem mais palavras funcionais (empate: ordem alfabética)
+    local melhor, mc
     for cod, c in pairs(outras) do
-        if c > pt - (comum[cod] or 0) and c > en then return cod end
+        if c > pt - (comum[cod] or 0) and c > en and (not mc or c > mc or (c == mc and cod < melhor)) then
+            melhor, mc = cod, c
+        end
     end
+    if melhor then return melhor end
     return pt > en and "pt" or "en"
 end
 -- Peso de especificidade (traca_pesos_temas.lua): tema que aparece em quase todo livro ("família",
@@ -644,9 +649,15 @@ local EXPRESSOES = {
     "thank god", "god knows", "all the time", "from time to time", "in no time", "heart of gold",
 }
 
+--- Espaços especiais viram espaço comum: o inquebrável (U+00A0) e os finos (U+2000-200A, U+202F), que os
+-- livros em francês põem antes de "! ? ; :" e dentro de « »; sem isso "mort !" vira a palavra "mort\194\160".
+function M.espacos(texto)
+    return (texto:gsub("\194\160", " "):gsub("\226\128[\128-\138\175]", " "))
+end
+
 --- Texto em minúsculas sem as expressões feitas ("¿" e "¡" do espanhol viram espaço).
 function M.limpar(texto)
-    local t = texto:gsub("\194[\161\191]", " "):lower()
+    local t = M.espacos(texto):gsub("\194[\161\191]", " "):lower()
     for _, e in ipairs(EXPRESSOES) do t = t:gsub(e, " ") end
     return t
 end
@@ -731,6 +742,7 @@ M.ETIQUETA_TEMA = {
            viagem_tempo = "time-travel" },
     es = { natureza = "naturaleza", classes = "desigualdad", duplos = "sosias", coroas = "realeza",
            viagem_tempo = "viaje en el tiempo" },
+    fr = { classes = "inégalités", viagem_tempo = "voyage dans le temps" },
 }
 
 --- A theme's bare name, without its article, for the obsession tags and the blend's label ("+ SERMÕES",
@@ -740,8 +752,10 @@ function M.nomeCurto(t)
     if et and et[t] then return et[t] end
     local n = M.tema(t)
     local art, resto = n:match("^(%S+) (.+)$")
-    local ARTIGOS = { o = 1, a = 1, os = 1, as = 1, the = 1, el = 1, la = 1, los = 1, las = 1 }
+    local ARTIGOS = { o = 1, a = 1, os = 1, as = 1, the = 1, el = 1, la = 1, los = 1, las = 1, le = 1, les = 1 }
     if art and ARTIGOS[art:lower()] then return resto end
+    local elidido = n:match("^[Ll]'(.+)$")  -- "l'amour" (francês)
+    if elidido then return elidido end
     return n
 end
 
@@ -1363,6 +1377,7 @@ end
 -- capitulo (opcional): se a página começa com o título do capítulo ("XXV Na Tijuca Nisto…"), as palavras do
 -- título e a primeira depois dele contam como começo de frase (só para os nomes).
 function M.sinais(texto, livro, capitulo)
+    texto = M.espacos(texto)
     local sinal = { temas = {}, eventos = {}, assuntos = {}, clima = 0, pers = {}, pers_inicio = {}, lugares = {}, falou = {},
                     pares = {}, coisa = {}, refs = {}, prova = {}, eu = 0, palavras = 0, letras = 0, genero = {}, frases = 0,
                     dialogo = 0 }
@@ -2544,11 +2559,13 @@ if EN then
             local info = EN.TEMA_INFO[t]
             if not info then return t end
             local art, nome = info[1], info[2]
-            local com_artigo = art and (art .. " " .. nome) or nome
+            -- artigo elidido ("l'amour", francês) cola no nome
+            local function junta(a, b) return (a:find("'$") or a:find("\226\128\153$")) and (a .. b) or (a .. " " .. b) end
+            local com_artigo = art and junta(art, nome) or nome
             if not prep then return com_artigo end
             local p = PREP[prep] or prep
-            if art and CONTR[p] and CONTR[p][art] then return CONTR[p][art] .. " " .. nome end
-            return p .. " " .. com_artigo
+            if art and CONTR[p] and CONTR[p][art] then return junta(CONTR[p][art], nome) end
+            return junta(p, com_artigo)
         end
     else
         function M.tema(t) return EN.NOMES[t] or t end

@@ -85,7 +85,10 @@ GENEROS = okG and type(GENEROS) == "table" and GENEROS or {}
 local DOBRA = { ["á"] = "a", ["à"] = "a", ["â"] = "a", ["ã"] = "a", ["é"] = "e", ["ê"] = "e", ["í"] = "i",
     ["ó"] = "o", ["ô"] = "o", ["õ"] = "o", ["ú"] = "u", ["ü"] = "u", ["ç"] = "c", ["Á"] = "a", ["À"] = "a",
     ["Â"] = "a", ["Ã"] = "a", ["É"] = "e", ["Ê"] = "e", ["Í"] = "i", ["Ó"] = "o", ["Ô"] = "o", ["Õ"] = "o",
-    ["Ú"] = "u", ["Ç"] = "c" }
+    ["Ú"] = "u", ["Ç"] = "c",
+    -- francês ("Mystère", "Poèmes", "Littérature policière")
+    ["è"] = "e", ["ë"] = "e", ["î"] = "i", ["ï"] = "i", ["ù"] = "u", ["û"] = "u",
+    ["È"] = "e", ["Ë"] = "e", ["Î"] = "i", ["Ï"] = "i", ["Ù"] = "u", ["Û"] = "u" }
 
 --- As influências que as etiquetas de gênero do livro indicam (traca_banco/generos.lua): { id = true }.
 function Infl.doGenero(etiquetas)

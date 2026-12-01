@@ -7,8 +7,10 @@ local NOMES = {
     pt = { "Traça", [[Um bichinho virtual que se alimenta das letras que você lê.]] },
     en = { "Silverfish", [[A virtual pet silverfish that eats the pages you read.]] },
     es = { "Polilla", [[Un bichito virtual que se alimenta de las letras que lees.]] },
+    fr = { "La Mite", [[Une petite bête virtuelle qui se nourrit des lettres que tu lis.]] },
 }
-local c = NOMES[escolha] and escolha or lingua:match("^pt") and "pt" or lingua:match("^es") and "es" or "en"
+local c = NOMES[escolha] and escolha or lingua:match("^pt") and "pt" or lingua:match("^es") and "es"
+    or lingua:match("^fr") and "fr" or "en"
 
 return {
     version = "2.0.2",

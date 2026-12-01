@@ -1,13 +1,13 @@
 --[[--
-Idioma da Traça: português, inglês (Silverfish) ou espanhol (la Polilla).
+Idioma da Traça: português, inglês (Silverfish), espanhol (la Polilla) ou francês (la Mite).
 
 Escolha: a opção "traca_lingua" ("auto" ou um código de Lingua.IDIOMAS). Em "auto", segue o idioma do
-KOReader (pt* = português, es* = espanhol, qualquer outro = inglês). Fora do KOReader (testes), português.
+KOReader (pt* = português, es* = espanhol, fr* = francês, qualquer outro = inglês). Fora do KOReader (testes), português.
 
 O idioma é decidido quando os módulos carregam: trocar pede reiniciar o KOReader.
 
 Textos da interface: a frase em português é a chave (Lingua.t"BARRIGA"); a tradução fica em
-traca_<código>.lua (traca_en.lua, traca_es.lua). Falas e comentários: cada módulo troca suas listas pelas de
+traca_<código>.lua (traca_en.lua, traca_es.lua, traca_fr.lua). Falas e comentários: cada módulo troca suas listas pelas de
 Lingua.conteudo(nome). O que faltar num idioma que não é o inglês sai em inglês, nunca em português.
 
 Para um idioma novo: uma linha em IDIOMAS e em FORMATOS, traca_<código>.lua e traca_<código>_livros.lua com as
@@ -22,6 +22,7 @@ Lingua.IDIOMAS = {
     { codigo = "pt", nome = "Português" },
     { codigo = "en", nome = "English" },
     { codigo = "es", nome = "Español" },
+    { codigo = "fr", nome = "Français" },
 }
 local CONHECIDO = {}
 for _, i in ipairs(Lingua.IDIOMAS) do CONHECIDO[i.codigo] = true end
@@ -54,6 +55,16 @@ local FORMATOS = {
         ordinais = { "Primer", "Segundo", "Tercer", "Cuarto", "Quinto", "Sexto" },
         hora = function(h, m) return string.format("%d:%02d", h, m) end,  -- "2:13", "23:40"
     },
+    fr = {
+        milhar = "\194\160",  -- 1 234 (espaço inquebrável: a fonte não tem o U+202F)
+        meses = { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
+                  "octobre", "novembre", "décembre" },
+        -- antes de "livre" (masculino): "Troisième livre d'affilée…"
+        ordinais = { "Premier", "Deuxième", "Troisième", "Quatrième", "Cinquième", "Sixième" },
+        hora = function(h, m)  -- "2 h 13", "23 h" (com espaços inquebráveis)
+            return m == 0 and (h .. "\194\160h") or string.format("%d\194\160h\194\160%02d", h, m)
+        end,
+    },
 }
 
 local codigo
@@ -84,7 +95,7 @@ function Lingua.doKOReader(language)
     return "en"
 end
 
---- "pt", "en" ou "es".
+--- "pt", "en", "es" ou "fr".
 function Lingua.codigo()
     if codigo then return codigo end
     local e, g = Lingua.escolha(), config()
